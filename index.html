@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-session="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1213">
+  <meta name="description" content="Build a local research index, retrieve cited passages and explore the real cost of moving AI model weights over a NAS. Data Seeker by Jordan Holmes.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <title>Data Seeker · Jordan Holmes</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="engine.js"></script>
+  <script defer src="trace.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="identity">
+      <svg viewBox="0 0 46 46" width="44" height="44" aria-hidden="true" fill="none">
+        <g transform="rotate(-28 23 23)" stroke="#75efc3" stroke-width="1.7">
+          <ellipse cx="23" cy="23" rx="22" ry="10"/>
+          <ellipse cx="23" cy="23" rx="10" ry="22"/>
+          <circle cx="23" cy="23" r="16" opacity=".55"/>
+        </g>
+        <circle cx="23" cy="23" r="4" fill="#ffbc70"/><circle cx="38" cy="10" r="3" fill="#a8ffdf"/>
+      </svg>
+      <div><strong>Data Seeker</strong><small>BY JORDAN HOLMES</small></div>
+    </div>
+    <nav aria-label="Workspace">
+      <button id="navLibrary" aria-pressed="true">Library</button>
+      <button id="navLab" aria-pressed="false">Memory lab</button>
+    </nav>
+    <a class="download" href="https://github.com/MeSooHonie/data-seeker/releases/latest">Desktop kit <span>↓</span></a>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>This interface needs JavaScript. The Python command line works independently.</noscript>
+  <div id="library">
+    <section class="hero">
+      <div class="heroCopy">
+        <div class="eyebrow"><i></i><span id="mode">Browser edition</span></div>
+        <h1>Give your model<br>a <em>research library.</em></h1>
+        <p id="intro">Set a budget. Find the passages worth reading. Bring the evidence and its sources into your local model.</p>
+      </div>
+      <div class="orbitBox"><svg id="orbit" viewBox="0 0 480 248" role="img" aria-label="Illustration of documents flowing into a local index"></svg></div>
+    </section>
+    <div class="workspace">
+      <aside class="card">
+        <div class="labelRow"><h2>Research brief</h2><span class="chapter">01 / INPUT</span></div>
+        <label class="sr" for="brief">Topic and storage budget</label>
+        <div class="compose">
+          <textarea id="brief" rows="3" maxlength="900" spellcheck="false">Use 500 GB to study local AI memory and expert routing</textarea>
+          <button id="speak" class="quiet" type="button"><svg viewBox="0 0 20 20" height="16" width="16" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="7" y="1" width="6" height="11" rx="3"/><path d="M4 8v2a6 6 0 0 0 12 0V8M10 16v3"/></svg> Dictate</button>
+        </div>
+        <p id="speechNote" class="fine" role="status">Type here or use on-device dictation.</p>
+        <div class="briefStat"><span id="capTitle">Budget ceiling</span><b id="cap">500 GB</b></div>
+        <p id="parseMsg" class="fine"></p>
+        <div class="separator"></div>
+        <div id="webInput">
+          <div class="labelRow"><h3>Sources</h3><button id="restore" class="textBtn">Use samples</button></div>
+          <button id="upload" class="dashed">＋ &nbsp; Select text files</button>
+          <input id="files" type="file" multiple accept=".md,.txt,.rst" hidden>
+          <p class="fine">Browser preview · up to 50 UTF-8 files, 5 MB total. Kept in this tab. Use desktop for a folder or NAS.</p>
+        </div>
+        <div id="localInput" hidden><h3>Selected folder</h3><p id="folder"></p>
+          <p class="fine">Read-only source. A local index stores searchable copies. Only include approved documents.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="all"> Include files outside this topic</label>
+        <button id="build" class="primary">Build library <span>→</span></button>
+        <p id="note" role="status" class="fine"></p>
+        <details><summary>Storage and privacy</summary><p id="privacy"></p><p>Choose UTF-8 .txt, .md or .rst. Match any topic keyword, or select the checkbox to include all eligible files. Always exclude confidential files yourself.</p></details>
+      </aside>
+      <section class="card output">
+        <div class="labelRow"><h2>Evidence desk</h2><span class="chapter">02 / RETRIEVAL</span></div>
+        <div class="counters">
+          <div><span>Documents</span><b id="nFiles">—</b></div>
+          <div><span>Passages</span><b id="nChunks">—</b></div>
+          <div><span id="sizeLabel">Text size</span><b id="nBytes">—</b></div>
+        </div>
+        <div class="labelRow smallGap"><label for="query">Ask your library</label><button id="askMic" class="textBtn">Dictate question</button></div>
+        <form id="askForm">
+          <input id="query" type="search" maxlength="512" value="How does expert routing reduce memory traffic?" autocomplete="off">
+          <button type="submit" id="ask">Search</button>
+        </form>
+        <div id="searchNote" class="fine" role="status"></div>
+        <div id="sources"></div>
+        <div id="packet" hidden>
+          <div class="labelRow smallGap"><button class="primary" id="copy">Copy model prompt</button><button class="textBtn" id="download">Save evidence ↓</button></div>
+          <details id="preview"><summary>Inspect the prompt</summary><pre id="prompt" tabindex="0"></pre></details>
+        </div>
+      </section>
+    </div>
+    <article class="tip">
+      <h2>From a folder to a model</h2>
+      <p>Extract the desktop ZIP. With Python 3.11+ installed, open <code>Start-Data-Seeker.cmd</code> on Windows or run <code>python3 seeker.py studio</code>. Choose a folder on your computer or a mounted NAS. Build once, then search your local copy. The optional model adapter runs from the command line.</p>
+      <a href="https://github.com/MeSooHonie/data-seeker#desktop">Setup and examples ↗</a>
+    </article>
+  </div>
+  <div id="lab" hidden>
+    <section class="labTitle">
+      <div class="eyebrow"><i></i>Memory lab / 01</div>
+      <h1>Can the weights <em>fit?</em></h1>
+      <p>Estimate a storage floor and the time to move missing weights. These are idealized calculations, not measured inference speeds.</p>
+    </section>
+    <section class="workspace">
+      <div class="card controls">
+        <div class="labelRow"><h2>Model &amp; hardware</h2><button id="reset" class="textBtn">Reset</button></div>
+        <div class="presets" aria-label="Parameter presets"><button data-b="1">1B</button><button data-b="70">70B</button><button data-b="300">300B</button><button data-b="1000">1T</button></div>
+        <div class="pair"><label>Parameters, billions<input id="params" type="number" min="1" max="10000" step="any" value="300"></label>
+        <label>Bits per weight<select id="bits"><option>2</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select></label></div>
+        <div class="pair"><label>Memory, GB<input id="ram" type="number" min="1" step="any" max="100000" value="128"></label>
+        <label>Reserved, GB<input id="reserve" type="number" min="0" step="any" max="100000" value="16"></label></div>
+        <div class="pair"><label>NAS link, Gbit/s<input id="link" type="number" min=".001" step="any" max="10000" value="10"></label>
+        <label>Link efficiency, %<input id="eff" type="number" min="1" max="100" step="any" value="80"></label></div>
+        <p class="fine">Decimal GB. The 128 GB example uses a 16 GB reserve you can change. Leave room for the OS, runtime, caches and quantization metadata.</p>
+        <p class="warning" role="alert" id="mathError"></p>
+      </div>
+      <div class="card" id="estimate">
+        <div class="labelRow"><h2>Dense weights</h2><span class="chapter">CAPACITY</span></div>
+        <div class="big" id="weight"></div>
+        <div class="meter"><div id="resident"></div></div>
+        <div class="labelRow"><span id="fits"></span><span id="missing"></span></div>
+        <div class="separator"></div>
+        <p id="floor"></p>
+        <p id="equation" class="mono"></p>
+        <p class="fine">Assumes a batch-one dense forward pass reads every weight once and no other fast cache holds the missing bytes. Batching, sparse activation and caching change this model. The link, storage and compute can each limit speed.</p>
+      </div>
+    </section>
+    <section class="card demo">
+      <div class="eyebrow"><i></i>TRAFFIC BUDGET / HYPOTHETICAL SPARSE MODEL</div>
+      <h2>What would a 1B transfer budget take?</h2>
+      <p>Suppose a model was trained with 4% of its parameters shared and 96% evenly split among 64 experts per layer. Two experts run per layer. Reserve space for the shared weights first. Change the assumed expert cache hit rate to see what still needs to move.</p>
+      <div class="sliders">
+        <label>Expert bytes already cached <b id="hotRate"></b><input id="hot" type="range" min="0" max="100" step="0.1" value="90"></label>
+        <span id="target"></span>
+      </div>
+      <div class="counters"><div><span>Active parameters</span><b id="activeP"></b></div><div><span>NAS reads per step</span><b id="payload"></b></div><div><span>Transfer time</span><b id="transfer"></b></div></div>
+      <p id="ceiling"></p>
+      <p class="fine">A 1B model that already fits may need zero NAS reads. This compares bytes with the size of a 1B weight file at the same precision. It does not compare speed, quality or total arithmetic. Hit rates are assumptions and may be unattainable on a real workload.</p>
+    </section>
+    <section class="card demo">
+      <div class="labelRow"><div><div class="eyebrow"><i></i>Memory lab / 02</div><h2>Follow the expert router</h2></div><button id="play" class="primary">Play trace ▶</button></div>
+      <p>Replay a measured 32-step trace from our tiny synthetic model. At each step the router selects two of eight experts. When a selected expert is missing, the program reads it from a file and evicts the least recently used expert if necessary.</p>
+      <div class="tracks" id="experts"></div>
+      <div class="legend"><span>● Selected now</span><span>● Also cached</span><span>○ On disk</span></div>
+      <div class="sliders">
+        <label>Cache slots <b id="slotsTxt"></b><input type="range" min="1" max="8" value="2" id="slots"></label>
+        <label>Step <b id="stepTxt"></b><input type="range" min="1" max="32" value="32" id="step"></label>
+      </div>
+      <div class="counters"><div><span>Cache hits</span><b id="hits"></b></div><div><span>File loads</span><b id="misses"></b></div><div><span>Logical reads</span><b id="reads"></b></div></div>
+      <p id="route"></p>
+      <p class="fine" id="measured"></p>
+      <p class="fine">The trace uses small numerical matrices. Replaying it models the cache only. A trained language model must have a compatible router and weights. Retrieval supplies documents as context and cannot transfer a larger model’s reasoning ability.</p>
+      <a href="https://github.com/MeSooHonie/data-seeker/blob/main/SCIENCE.md">Equations and reproduction steps ↗</a>
+    </section>
+  </div>
+</main>
+<footer class="wrap"><span>© 2026 <a href="https://github.com/MeSooHonie">Jordan Holmes</a> · Data Seeker 1.0</span>
+  <div><a href="https://github.com/MeSooHonie/data-seeker">Code ↗</a><a href="https://github.com/MeSooHonie/data-seeker/blob/main/LICENSE">Noncommercial license</a><a href="https://github.com/MeSooHonie/data-seeker#commercial-permission">Commercial permission ↗</a></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="365" viewBox="0 0 1120 365" role="img" aria-labelledby="title desc">
+<title id="title">Data Seeker · 300B on a 128 GB system</title>
+<desc id="desc">At four bits, raw dense weights occupy 150 GB. With 16 GB reserved, 112 GB fit and 38 GB fall outside local memory.</desc>
+<defs><pattern id="stripe" patternUnits="userSpaceOnUse" width="10" height="10"><rect width="10" height="10" fill="#b4723a"/><path d="M0 10L10 0" stroke="#ffd997" stroke-width="2"/></pattern></defs>
+<rect width="1120" height="365" rx="24" fill="#0c191d"/>
+<g fill="none" stroke="#84efc8" transform="translate(962 117)">
+<ellipse rx="118" ry="47" transform="rotate(-15)" opacity="0.22"/>
+<ellipse rx="115.4" ry="46" transform="rotate(-9.5)" opacity="0.24"/>
+<ellipse rx="112.8" ry="45" transform="rotate(-4)" opacity="0.26"/>
+<ellipse rx="110.2" ry="44" transform="rotate(1.5)" opacity="0.28"/>
+<ellipse rx="107.6" ry="43" transform="rotate(7)" opacity="0.30"/>
+<ellipse rx="105" ry="42" transform="rotate(12.5)" opacity="0.32"/>
+<ellipse rx="102.4" ry="41" transform="rotate(18)" opacity="0.34"/>
+<ellipse rx="99.8" ry="40" transform="rotate(23.5)" opacity="0.36"/>
+<ellipse rx="97.2" ry="39" transform="rotate(29)" opacity="0.38"/>
+<ellipse rx="94.6" ry="38" transform="rotate(34.5)" opacity="0.40"/>
+<ellipse rx="92" ry="37" transform="rotate(40)" opacity="0.42"/>
+<ellipse rx="89.4" ry="36" transform="rotate(45.5)" opacity="0.44"/>
+<ellipse rx="86.8" ry="35" transform="rotate(51)" opacity="0.46"/>
+<ellipse rx="84.19999999999999" ry="34" transform="rotate(56.5)" opacity="0.48"/>
+<ellipse rx="81.6" ry="33" transform="rotate(62)" opacity="0.50"/>
+<ellipse rx="79" ry="32" transform="rotate(67.5)" opacity="0.52"/>
+<ellipse rx="76.4" ry="31" transform="rotate(73)" opacity="0.54"/>
+<ellipse rx="73.8" ry="30" transform="rotate(78.5)" opacity="0.56"/>
+<ellipse rx="71.19999999999999" ry="29" transform="rotate(84)" opacity="0.58"/>
+<ellipse rx="68.6" ry="28" transform="rotate(89.5)" opacity="0.60"/>
+<ellipse rx="66" ry="27" transform="rotate(95)" opacity="0.62"/>
+<ellipse rx="63.4" ry="26" transform="rotate(100.5)" opacity="0.64"/>
+<ellipse rx="60.8" ry="25" transform="rotate(106)" opacity="0.66"/>
+<circle r="7" fill="#ffce83" stroke="none"/></g>
+<g font-family="Arial, sans-serif" fill="#f1f5f2">
+<text x="55" y="53" font-size="18" letter-spacing="3" fill="#84efc8">DATA SEEKER   /   JORDAN HOLMES</text>
+<text x="52" y="122" font-size="53" font-weight="bold" letter-spacing="-1.7">300B weights. 128 GB of RAM.</text>
+<text x="55" y="168" font-size="23" fill="#b3caca">4 bits per weight   ·   16 GB reserved   ·   150 GB raw weights</text>
+<rect x="55" y="223" width="622.72" height="37" rx="5" fill="#84efc8"/>
+<rect x="677.72" y="223" width="211.27999999999997" height="37" rx="5" fill="url(#stripe)"/>
+<text x="55" y="298" fill="#a6f4d7" font-size="24" font-weight="bold">112 GB resident</text>
+<text x="889" y="298" text-anchor="end" font-size="24" fill="#ffc377" font-weight="bold">38 GB outside RAM</text>
+<text x="55" y="337" font-size="18" fill="#adc4ca">Dense capacity estimate   /   Explore sparse routing and cache tradeoffs in the lab</text></g></svg>

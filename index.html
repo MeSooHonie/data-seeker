@@ -30,6 +30,7 @@
     <nav aria-label="Workspace">
       <button id="navLibrary" aria-pressed="true">Library</button>
       <button id="navLab" aria-pressed="false">Memory lab</button>
+      <button id="navCache" aria-pressed="false">Neural cache</button>
     </nav>
     <a class="download" href="https://github.com/MeSooHonie/data-seeker/releases/latest">Desktop kit <span>↓</span></a>
   </div>
@@ -155,8 +156,67 @@
       <a href="https://github.com/MeSooHonie/data-seeker/blob/main/SCIENCE.md">Equations and reproduction steps ↗</a>
     </section>
   </div>
+  <div id="cacheLab" hidden>
+    <section class="labTitle">
+      <div class="eyebrow"><i></i>Neural cache / 01</div>
+      <h1>Which experts <em>stay?</em></h1>
+      <p>We trained a small neural network to predict reuse. Compare its decisions with two familiar cache rules and the best result possible with perfect foresight.</p>
+    </section>
+    <section class="workspace">
+      <div class="card controls">
+        <div class="labelRow"><h2>Test conditions</h2><span class="chapter">REPLAY</span></div>
+        <label for="pattern">Request pattern</label>
+        <select id="pattern">
+          <option value="drift">Changing focus</option>
+          <option value="scatter">Random directions</option>
+          <option value="mixed">Recurring pair and scans</option>
+          <option value="sequential">Sequential sweep</option>
+        </select>
+        <p class="fine" id="workload"></p>
+        <div class="sliders single">
+          <label>Resident experts <b id="slotsUsed"></b><input type="range" min="1" max="8" value="2" id="capacity"></label>
+        </div>
+        <p class="fine">Every method starts empty and must load each requested expert before using it. One file holds 2,320 bytes. Only the offline minimum can see future requests.</p>
+      </div>
+      <div class="card">
+        <div class="labelRow"><h2>File loads</h2><span class="chapter">FEWER IS BETTER</span></div>
+        <div id="comparison"></div>
+        <div class="counters"><div><span>Requests</span><b id="demand"></b></div><div><span>Neural hits</span><b id="cacheHits"></b></div><div><span>Above minimum</span><b id="headroom"></b></div></div>
+        <p class="fine" id="verdict" role="status"></p>
+      </div>
+    </section>
+    <section class="card demo">
+      <div class="eyebrow"><i></i>Neural cache / 02</div>
+      <h2>Where should the memory go?</h2>
+      <p>Give eight layers an equal share or let a planner learn their needs from past requests. This separate 300B scenario uses eight experts per layer, 6 GB of shared weights and 16 GB reserved. Each expert costs 2.25 GB. The slider replays a different allocation for each budget.</p>
+      <div class="sliders">
+        <label>System memory <b id="systemSize"></b><input type="range" min="40" max="166" value="128" id="systemRam"></label>
+        <span class="fine" id="blockBudget"></span>
+      </div>
+      <div class="tracks" id="layerTiles"></div>
+      <div class="counters"><div><span>Planned loads</span><b id="plannedLoads"></b></div><div><span>Balanced loads</span><b id="baselineLoads"></b></div><div><span>Change in loads</span><b id="loadDelta"></b></div></div>
+      <p class="fine" id="planSummary" role="status"></p>
+      <p class="fine">Both plans use recency within each layer. The planner minimizes calibration misses by dynamic programming. Each result below the slider counts misses on separate synthetic routes. No large weights are loaded.</p>
+    </section>
+    <section class="card demo">
+      <div class="eyebrow"><i></i>Neural cache / 03</div>
+      <h2>Inspect one eviction</h2>
+      <p>This fixed example comes from a four-slot run with changing focus. An incoming expert needs one slot. The network scores each resident for reuse within the next four requests. The three highest scores stay.</p>
+      <div id="retained"></div>
+      <div class="labelRow">
+        <div><h3>Solver interface · QUBO and Ising</h3>
+          <p class="fine">Export this decision as a binary or spin optimization problem. The reference solver runs locally on a CPU. No quantum service is connected.</p></div>
+        <button id="downloadMath">Save coefficients ↓</button>
+      </div>
+    </section>
+    <article class="tip">
+      <h2>Does learning always help?</h2>
+      <p>Across 24 new runs with changing focus, the neural rule used fewer loads than recency 23 times. On 24 runs alternating a favourite direction with scans, frequency beat the neural rule every time. These are measured synthetic file reads. Training and scoring have their own cost.</p>
+      <a href="https://github.com/MeSooHonie/data-seeker/blob/main/SCIENCE.md#7-learn-which-experts-to-keep">Read the experiment and reproduce all 96 runs ↗</a>
+    </article>
+  </div>
 </main>
-<footer class="wrap"><span>© 2026 <a href="https://github.com/MeSooHonie">Jordan Holmes</a> · Data Seeker 1.0</span>
+<footer class="wrap"><span>© 2026 <a href="https://github.com/MeSooHonie">Jordan Holmes</a> · Data Seeker 1.1</span>
   <div><a href="https://github.com/MeSooHonie/data-seeker">Code ↗</a><a href="https://github.com/MeSooHonie/data-seeker/blob/main/LICENSE">Noncommercial license</a><a href="https://github.com/MeSooHonie/data-seeker#commercial-permission">Commercial permission ↗</a></div>
 </footer>
 </body>

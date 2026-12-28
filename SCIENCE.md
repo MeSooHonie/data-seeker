@@ -103,3 +103,112 @@ In these runs the policies produced identical routes and outputs for each worklo
 ## 6. Try a retrieval benchmark
 
 `python benchmark.py` writes 1000 generated documents in a temporary directory, builds and refreshes an index, and checks 100 unique marker searches. A reference run produced 3000 passages, reused 1000 files on refresh, and found the correct document and first line at rank one in all 100 searches. This tests exact marker retrieval on a small synthetic corpus. It says nothing about semantic question answering, the quality of generated answers or performance across a full 500 GB volume.
+
+## 7. Learn which experts to keep
+
+[Open the neural cache](https://mesoohonie.github.io/data-seeker/#cache) or run the commands below. Python performs the training and file reads. The browser compares recorded results.
+
+```sh
+python learning_lab.py --slots 2
+python learning_lab.py --all-slots
+python replication.py
+```
+
+**Question.** Can a small network decide what to evict without changing a single output? A router asks for a specific expert. On a miss in a full cache, keep the most promising incumbents and free one slot. The incoming expert must be loaded. Every online rule sees the same ordered requests and always computes the original projection.
+
+**Training.** Four synthetic route streams use separate seeds 101–104. A training label is one if the candidate reappears within the next four requests. The inputs available at decision time are reciprocal age, reciprocal interval between the last two uses, four recent frequency fractions (windows of 4, 8, 16 and 32), adjacency to the incoming expert on the circular router and a flag for use two requests ago. Unknown ages and intervals contribute zero. Only the last 32 requests are stored.
+
+[ReuseNet](reuse_net.py) has 81 trainable scalars, including biases. Starting with Glorot uniform weights, we fit eight epochs on 3,503 examples with batches of 32 and [Adam](https://arxiv.org/abs/1412.6980). The predicted reuse score $p$, logit $z$ and binary cross-entropy loss are
+
+$$
+z=v^T\tanh(Wx+b)+c, \quad p=\sigma(z), \quad
+\ell(z,y)=\max(z,0)-yz+\log(1+e^{-|z|}).
+$$
+
+The output derivative is $p-y$. Central finite differences check every trainable scalar for both labels. The score is a ranking signal. Calibration as a probability on production workloads is untested. Adjacency in particular is specific to this router.
+
+**Evaluation.** The fitted weights stay fixed. Workloads use unseen sequences from the same synthetic lab. A separate [offline evaluator](cache_bound.py) evicts the resident whose next use is farthest away. Under fixed order, unit-size blocks, empty start and mandatory admission, this is Bélády's optimum. The reference sees the future only after online evaluation. Exhaustive dynamic programming checks it on all three-ID sequences up to length six. [Learning-based cache replacement](https://arxiv.org/abs/2006.16239) also studies the gap to this optimum. Our training target is short-horizon reuse.
+
+| Held-out trace, two slots | Requests | Recency | Aged frequency | Neural | Offline minimum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Changing focus | 256 | 139 | 147 | 132 | 116 |
+| Random directions | 256 | 207 | 211 | 193 | 162 |
+| Recurring pair and scans | 64 | 64 | 51 | 64 | 48 |
+| Sequential | 64 | 9 | 21 | 9 | 9 |
+
+Entries are file loads. Every load reads 2,320 logical bytes. The three live policies produced identical layer outputs. Each also matched the separate resident reference within $10^{-12}$. Scoring, training and metadata have costs. On tiny files the neural method can take longer, even if it reads fewer bytes.
+
+### Replicate across different seeds
+
+[Raw results](replication.json) contain all 96 runs of [replication.py](replication.py). Each starts with an empty two-slot cache, executes 128 vectors and makes 256 expert requests. For each of four generators we paired the same 24 seeds (2000–2023) across policies. We resampled whole paired runs with replacement 4,000 times. The interval uses the nearest-rank 2.5th and 97.5th percentiles of the mean load difference. Positive values favour the network.
+
+| Generator | Neural wins / ties / losses vs recency | Mean loads saved vs recency | 95% bootstrap interval | Mean saved vs frequency |
+| --- | --- | ---: | ---: | ---: |
+| Changing focus | 23 / 0 / 1 | 5.54 | 4.29 to 6.83 | 9.54 |
+| Random directions | 23 / 1 / 0 | 7.71 | 6.29 to 9.00 | 11.92 |
+| Return and scan | 6 / 11 / 7 | −0.04 | −0.54 to 0.46 | −55.33 |
+| Sweeping sectors | 24 / 0 / 0 | 7.38 | 6.21 to 8.50 | 62.29 |
+
+The generator families overlap training, individual test sequences do not. The repeated sweep and return generators differ from the fixed examples above. Intervals describe sensitivity to the sampled seeds, conditional on this one fitted model. Aged frequency won every return-and-scan run against the network. Do not choose an eviction policy by its most flattering workload.
+
+## 8. Split 128 GB across layers
+
+**A separate scenario.** Consider eight independent layers of eight equal-sized experts each. A hypothetical 300B four-bit model has 150 GB of raw weights. Assign 6 GB to shared weights. The other 144 GB divide into 64 blocks of 2.25 GB each. With 16 GB reserved for the system, runtime, context and transfer buffers, the number of slots is
+
+$$
+B=\left\lfloor(128-16-6)/2.25\right\rfloor=47.
+$$
+
+This toy layout has eight experts per layer. Section 5 uses 64 per layer. Their active fractions and traffic calculations are different. Neither layout describes a measured commercial model.
+
+[Profile](memory_plan.py) each layer's first half. For LRU, a repeated ID is a hit at capacity $k$ exactly when fewer than $k$ distinct other IDs intervened. A reuse-distance histogram gives the entire miss curve $C_i(k)$ in a single pass. First uses always miss. Compare that curve with eight independent cache simulations in the tests.
+
+For $i$ layers and exactly $b$ slots, [the allocation solver](layer_budget.py) computes
+
+$$
+D_i(b)=\min_{1\le k\le 8}\{D_{i-1}(b-k)+C_i(k)\}.
+$$
+
+Set $D_0(0)=0$ and invalid states to infinity. Choose the least cost over $b\le B$. Each feasible allocation has a final layer choice and a smaller feasible subproblem. Replacing that subproblem by a cheaper solution improves the whole plan. This establishes optimality for the supplied additive curves. With $L$ layers and $K$ choices, time is $O(LBK)$ and memory is $O(LB)$. Greedy allocation can fail when a second slot saves little and a third saves much more.
+
+We freeze the allocation and test on the second half with cold caches. The near-equal baseline assigns leftover slots to the layers that benefited most on calibration. Both use LRU. The default generator uses seeds 3100–3107 for calibration and 4100–4107 for evaluation.
+
+| Allocation | Slots by layer | Calibration misses | Held-out misses |
+| --- | --- | ---: | ---: |
+| Balanced | 6, 6, 6, 6, 6, 6, 6, 5 | 437 | 430 |
+| Dynamic programming | 3, 8, 8, 3, 6, 8, 8, 3 | 247 | 289 |
+
+The held-out reduction is $(430-289)/430=32.79\%$. The chosen blocks occupy 105.75 GB, leaving 0.25 GB beyond the reserve. This is a trace simulation. No 2.25 GB blocks were allocated. The benefit can disappear when routing shifts. Variable block sizes, concurrent requests, compression, prefetch overlap and real storage contention require a different cost model. Do not combine the neural and allocation percentages.
+
+```sh
+python memory_plan.py
+python memory_plan.py --trace routes.json --ram-mb 128000 --reserved-mb 16000 --shared-mb 6000 --block-mb 2250
+```
+
+A private trace is a UTF-8 JSON array of 1–128 layers. Each layer has a nonempty even-length list of ordered expert IDs 0–7. For instance, use `[[0,1,1,0,0,1,1,0],[3,4,4,3,5,6,6,5]]`. The split is chronological and each half starts cold. Input is capped at 4 MB. Use anonymous IDs and keep the log local. Set measured sizes in decimal MB. This estimates traffic without configuring the operating system or loading weights.
+
+## 9. A solver interface for future hardware
+
+[Placement](placement.py) uses one bit $x_i$ per candidate. Keep exactly $k$ of them. $g_i$ is a reuse score and $b_{ij}$ an optional nonnegative benefit for keeping a pair together. The online neural experiment uses zero pair bonuses. The separate example in `placement.py` shows a case where pair bonuses change the decision.
+
+$$
+E(x)=P\left(\sum_i x_i-k\right)^2-\sum_i g_i x_i-\sum_{i<j} b_{ij}x_i x_j.
+$$
+
+Choose $P=1+\sum_i g_i+\sum_{i<j} b_{ij}$. Any violation costs more than the maximum total benefit. Since $x_i^2=x_i$, the binary linear terms are $P(1-2k)-g_i$, the pair terms are $2P-b_{ij}$ and the offset is $Pk^2$. Substitute $x_i=(1-z_i)/2$ with spin $z_i\in\{-1,1\}$. Our convention uses **negative spin for a selected expert**. Preserve the offset to compare absolute energies. See [binary and Ising models](https://docs.dwavequantum.com/en/latest/quantum_research/qubo_ising.html).
+
+```sh
+python placement.py
+python learning_lab.py --exchange
+```
+
+The second command exports the last eviction from the four-slot changing-focus run as JSON. It contains candidate order, QUBO and Ising coefficients and a classical solution. To try a trusted future adapter in Python, pass a callable to `placement.solve(problem, backend=adapter)` or `learning_lab.Retention(net, backend=adapter)`. The callable receives a copy of the binary problem and returns one integer bit per candidate. Convert a spin result using the stated sign convention. There is no automatic plugin loading.
+
+The CPU sorts individual gains or checks all fixed-size subsets when there are pair bonuses. The problem size is capped at 14 candidates. The validator rejects infeasible or inferior answers by comparing original rewards with the CPU optimum. On this scale the classical check already solves the problem. No quantum service is connected, no quantum processor ran and no speed advantage is claimed.
+
+## 10. Where the research applies
+
+- [MoE-Infinity](https://arxiv.org/abs/2401.14361) investigates request-level expert reuse, prefetching and caching. Its hardware transfer path differs from a NAS. Here we test whether reuse appears before assuming any bandwidth saving.
+- [Local routing consistency](https://arxiv.org/abs/2505.16056) studies variation across trained architectures. This motivates a log input and separate calibration and evaluation periods.
+- [FlexGen](https://arxiv.org/abs/2303.06865) studies latency-tolerant batched generation under memory constraints. More time can support batched workloads. Throughput does not predict the time to answer one interactive question.
+- [SlimCaching](https://arxiv.org/abs/2507.06567) studies placement and co-activation on distributed edge systems. The exact recurrence above assumes independent, additive per-layer miss costs. Pair benefits are a separate small optimization problem here.

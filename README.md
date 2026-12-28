@@ -1,6 +1,6 @@
 # Data Seeker
 
-**[Open the library](https://mesoohonie.github.io/data-seeker/)** · **[Try the memory lab](https://mesoohonie.github.io/data-seeker/#lab)** · [Download desktop ZIP](https://github.com/MeSooHonie/data-seeker/releases/download/v1.0.0/Data-Seeker-1.0.0.zip) · [Math and experiments](SCIENCE.md)
+**[Open the library](https://mesoohonie.github.io/data-seeker/)** · **[Try the memory lab](https://mesoohonie.github.io/data-seeker/#lab)** · **[Explore neural caching](https://mesoohonie.github.io/data-seeker/#cache)** · [Download desktop ZIP](https://github.com/MeSooHonie/data-seeker/releases/download/v1.1.0/Data-Seeker-1.1.0.zip) · [Math and experiments](SCIENCE.md)
 
 **Jordan Holmes** · Local research and model memory experiments · [Noncommercial license](LICENSE)
 
@@ -12,6 +12,7 @@ Tell Data Seeker **“Use 500 GB to study local AI memory and expert routing.”
 
 - **Library** starts with short original notes. Inspect the cited excerpts and the generated prompt. Paste that prompt into a model you trust, or save the evidence as JSON. Use your own approved text files in the browser preview, up to 50 files and 5 MB total. The preview uses tab memory and caps matching text bytes. Reloading resets it.
 - **Memory lab** starts at 300 billion parameters, four bits and 128 GB. Try 1B, 70B and 1T, change the link speed, then replay the actual routes of a tiny sparse layer. Change the cache size from one to two. On this synthetic trace the file loads fall from 41 to 9.
+- **Neural cache** compares a trained 81-parameter network, two simple rules and an offline optimum. Move the RAM slider to see how an allocation planner divides memory across eight layers. Export a real decision from the synthetic layer as a binary or spin problem for a future solver.
 - **Dictate** requests on-device English recognition only if the browser supports it and has the language resources. It does not request a cloud fallback or install a language pack. Type or use a keyboard dictation service of your choice if necessary. Always review the transcription. The preview accepts simple phrases such as “Use five hundred gigabytes to study ocean currents.” The Python parser handles additional wording.
 
 The document librarian and the expert experiment address different problems. Retrieval gives a model selected text. The experiment loads compatible numerical weights chosen by a router. Neither turns a dense 300B model into a 1B model. The lab shows why total parameters, active computation and network traffic can differ.
@@ -79,6 +80,19 @@ python benchmark.py
 - **Inventory** reads [SafeTensors](https://github.com/safetensors/safetensors#format) headers and, where available, a shard map. Use one file or a directory with one compatible shard family. It reports tensor payload bytes, a nonresident lower bound and recognized layer and expert names. Stored elements can include packed data and scales. This does not validate the tensor values, run inference, inspect GGUF or estimate every runtime allocation.
 - **Expert lab** generates eight small binary experts and compares paged outputs with an all-resident reference. To exercise a mounted drive, add `--directory` and a trusted writable test path. The lab creates and removes its own temporary expert files. File reads are logical counts, which can differ from physical NAS traffic.
 - **Benchmark** generates temporary test documents, checks 100 marker lookups and reports actual timings on your machine. See [SCIENCE.md](SCIENCE.md) for formulas, assumptions and counterexamples.
+
+## New in 1.1 · Which experts stay in RAM?
+
+On one simulated 128 GB system the planner reduced held-out misses from **430 to 289** versus a balanced split. On 24 changing-focus traces, the small network beat recent-use eviction 23 times. On 24 return-and-scan traces it lost to frequency every time. These are separate experiments on synthetic requests. The [math and limitations](SCIENCE.md#7-learn-which-experts-to-keep) explain how to reproduce them.
+
+| Try it | What you get |
+| --- | --- |
+| `python memory_plan.py` | Exact layer allocation for the calibration trace and a separate test against a balanced baseline. Supply [your own route IDs](SCIENCE.md#8-split-128-gb-across-layers) with `--trace routes.json`. |
+| `python learning_lab.py --all-slots` | Train a reuse predictor and compare three file-backed policies with a future-aware lower bound. |
+| `python replication.py` | Repeat 96 paired runs and estimate uncertainty from whole-trace resampling. Compare with [the raw data](replication.json). |
+| `python learning_lab.py --exchange` | Export a four-slot eviction decision for a [future solver](SCIENCE.md#9-a-solver-interface-for-future-hardware). Includes QUBO, Ising and the classical answer. |
+
+All four commands run locally with the Python standard library. The solver interface has no quantum provider, billing integration or remote execution. The reference CPU solver checks every candidate solution returned by an adapter.
 
 ## Scope and privacy
 

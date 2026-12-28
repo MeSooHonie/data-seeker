@@ -185,3 +185,32 @@ test('300B traffic example separates active arithmetic from network payload', ()
   assert.equal(engine.sparse({...job,ram:25},90).feasible,false);
   assert.throws(()=>engine.sparse(job,-1));
 });
+
+test('neural replay covers all eight capacities and respects the offline minimum',()=>{
+  const data=globalThis.DS_COMPARE;
+  assert.deepEqual(data.slots,[1,2,3,4,5,6,7,8]);
+  for(const rows of Object.values(data.results)){
+    assert.equal(rows.length,8);
+    for(const row of rows){
+      assert.ok(row.max_error<=1e-12);
+      for(const key of ['lru','frequency','neural']){
+        assert.ok(row[key]>=row.optimum && row[key]<=row.requests);
+      }
+    }
+  }
+  assert.deepEqual(data.results.sequential.map(row=>row.lru),data.slots.map(n=>replay(DS_TRACE,32,n).misses));
+});
+
+test('downloadable coefficients agree in binary and spin form for every assignment',()=>{
+  const {qubo:q,ising:h,classical_bits:answer}=globalThis.DS_DECISION;
+  const cost=(x,b,a,pairs)=>b+a.reduce((s,v,i)=>s+v*x[i],0)+
+    pairs.reduce((s,[i,j,v])=>s+v*x[i]*x[j],0);
+  const value=x=>cost(x,q.constant,q.linear,q.pairs);
+  assert.equal(answer.reduce((a,b)=>a+b),q.slots);
+  for(let mask=0;mask<(1<<q.size);mask++){
+    const x=Array.from({length:q.size},(_,i)=>(mask>>i)&1);
+    const spin=cost(x.map(bit=>1-2*bit),h.constant,h.fields,h.couplings);
+    assert.ok(Math.abs(spin-value(x))<1e-10);
+    assert.ok(value(answer)<=value(x)+1e-10);
+  }
+});

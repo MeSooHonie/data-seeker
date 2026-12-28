@@ -10,7 +10,7 @@ Add `--compare` to compare LRU and aged LFU on two synthetic route patterns.
 from __future__ import annotations
 
 import argparse
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from contextlib import contextmanager
 import json
 import math
@@ -99,7 +99,9 @@ class _ExpertCache:
     """
 
     def __init__(self, folder, slots, policy="lru"):
-        if policy not in ("lru", "aged_lfu"):
+        self.choose = policy if callable(policy) else None
+        self.recent = deque(maxlen=32) if self.choose is not None else None
+        if self.choose is None and policy not in ("lru", "aged_lfu"):
             raise ValueError("Choose lru or aged_lfu.")
         self.folder = folder
         self.slots = _slots(slots)
@@ -119,7 +121,13 @@ class _ExpertCache:
             self.hits += 1
         else:
             if len(self.loaded) == self.slots:
-                if self.counts is None:
+                if self.choose is not None:
+                    # No future requests, weights or cache internals cross this boundary.
+                    victim = self.choose(tuple(self.loaded), tuple(self.recent), expert)
+                    if type(victim) is not int or victim not in self.loaded:
+                        raise ValueError("A policy must evict one resident.")
+                    del self.loaded[victim]
+                elif self.counts is None:
                     self.loaded.popitem(last=False)
                 else:
                     # min returns the first key at a tie, so older keys go first.
@@ -128,6 +136,8 @@ class _ExpertCache:
             self.loaded[expert] = _read(self.folder, expert)
             self.misses += 1
             self.peak = max(self.peak, len(self.loaded))
+        if self.recent is not None:
+            self.recent.append(expert)
         return self.loaded[expert]
 
 

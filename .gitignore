@@ -12,3 +12,4 @@ sources/
 *.json
 *.jsonl
 *.zip
+!replication.json

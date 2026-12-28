@@ -182,12 +182,12 @@
       announce('searchNote','Copy the selected prompt below.');
     }
   };
-  $('download').onclick=()=>{
-    if(!packet)return;
-    const a=element('a','');a.download='data-seeker-evidence.json';
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));
+  function saveJSON(name,value) {
+    const a=element('a','');a.download=name;
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
-  };
+  }
+  $('download').onclick=()=>{if(packet)saveJSON('data-seeker-evidence.json',packet);};
 
   let microphone;
   function dictate(id) {
@@ -279,17 +279,75 @@
     trace();text('play','Pause Ⅱ');
     timer=setInterval(()=>{ $('step').value=Number($('step').value)+1;trace();if(+$('step').value===32) pause(); },550);
   };
+  const descriptions={
+    drift:'The preferred region changes every 16 steps, with occasional detours.',
+    scatter:'Each step starts from a randomly selected direction on the router.',
+    mixed:'A recurring direction alternates with a scan across four other sectors.',
+    sequential:'The router spends four steps in each sector before moving on.'
+  };
+  function compare(){
+    const n=+$('capacity').value, key=$('pattern').value;
+    const row=DS_COMPARE.results[key][n-1];
+    text('workload',descriptions[key]);text('slotsUsed',n+' / 8');
+    $('comparison').replaceChildren();
+    for(const [id,label] of [['lru','Least recently used'],['frequency','Aged frequency'],
+                             ['neural','Neural prediction'],['optimum','Offline minimum']]){
+      const bar=element('div','policy '+id), track=element('div','rail'), fill=element('div','fill');
+      fill.style.width=(100*row[id]/row.requests)+'%';
+      track.append(fill);
+      bar.append(element('span','',label),track,element('b','',row[id]));
+      $('comparison').append(bar);
+    }
+    text('demand',row.requests);text('cacheHits',row.requests-row.neural);
+    text('headroom',row.neural-row.optimum);
+    const diff=row.lru-row.neural;
+    const change=diff===0?'the same number of loads as':Math.abs(diff)+(diff>0?' fewer':' more')+' loads than';
+    text('verdict','The neural rule used '+change+' recency. All three online policies produced identical layer outputs on this trace.');
+  }
+  $('capacity').oninput=compare;$('pattern').onchange=compare;
+  function planMemory(){
+    const gb=+$('systemRam').value;
+    const slots=Math.floor((gb-22)/2.25);
+    const row=DS_PLANS[slots-8];
+    text('systemSize',gb+' GB');
+    text('blockBudget',slots+' slots available · '+(gb-22)+' GB for experts');
+    $('layerTiles').replaceChildren();
+    row.allocation.forEach((count,i)=>{
+      const tile=element('div','layerTile');
+      tile.append(element('span','','Layer '+(i+1)),element('b','',count+' / 8'));
+      $('layerTiles').append(tile);
+    });
+    text('plannedLoads',row.holdout);
+    text('baselineLoads',row.balanced_holdout);
+    const change=100*(row.holdout/row.balanced_holdout-1);
+    text('loadDelta',(change>0?'+':'')+change.toFixed(1)+'%');
+    const free=gb-22-row.allocation.reduce((a,b)=>a+b)*2.25;
+    text('planSummary','The plan leaves '+free+' GB unassigned. The balanced slot counts for layers 1–8 are '+row.balanced.join(', ')+'.');
+  }
+  $('systemRam').oninput=planMemory;
+  planMemory();
+  DS_DECISION.resident_experts.forEach((id,i)=>{
+    const keep=DS_DECISION.classical_bits[i]===1;
+    const card=element('div',keep?'keep':'evict');
+    card.append(element('span','','Expert '+id),element('b','',(100*DS_DECISION.qubo.gains[i]).toFixed(1)+'%'),
+                element('small','',keep?'Keep':'Evict'));
+    $('retained').append(card);
+  });
+  $('downloadMath').onclick=()=>saveJSON('data-seeker-placement.json',DS_DECISION);
+  const views={library:['library','navLibrary'],lab:['lab','navLab'],cache:['cacheLab','navCache']};
   function switchPage(){
-    const lab=location.hash==='#lab';
-    $('library').hidden=lab;$('lab').hidden=!lab;
-    $('navLibrary').setAttribute('aria-pressed',String(!lab));$('navLab').setAttribute('aria-pressed',String(lab));
-    if(!lab)pause();
+    const key=location.hash.slice(1);
+    const current=Object.hasOwn(views,key)?key:'library';
+    for(const [view,[page,button]] of Object.entries(views)){
+      $(page).hidden=view!==current;
+      $(button).setAttribute('aria-pressed',String(view===current));
+    }
+    if(current!=='lab')pause();
     window.scrollTo(0,0);
   }
-  $('navLab').onclick=()=>{location.hash='lab';};
-  $('navLibrary').onclick=()=>{location.hash='library';};
+  for(const [key,[,button]] of Object.entries(views)) $(button).onclick=()=>{location.hash=key;};
   window.addEventListener('hashchange',switchPage);
-  model();trace();switchPage();
+  model();trace();compare();switchPage();
 
   if(desktop) {
     $('localInput').hidden=false;$('webInput').hidden=true;

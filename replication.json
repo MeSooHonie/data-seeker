@@ -1,0 +1,967 @@
+{
+  "examples": 3503,
+  "slots": 2,
+  "vectors_per_run": 128,
+  "runs": {
+    "wander": {
+      "vs_lru": {
+        "mean_loads_saved": 5.541666666666667,
+        "interval": [
+          4.291666666666667,
+          6.833333333333333
+        ],
+        "wins": 23,
+        "ties": 0,
+        "losses": 1
+      },
+      "vs_frequency": {
+        "mean_loads_saved": 9.541666666666666,
+        "interval": [
+          6.625,
+          12.291666666666666
+        ],
+        "wins": 21,
+        "ties": 0,
+        "losses": 3
+      },
+      "results": [
+        {
+          "seed": 2000,
+          "lru": 151,
+          "frequency": 152,
+          "neural": 145,
+          "optimum": 124,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2001,
+          "lru": 146,
+          "frequency": 150,
+          "neural": 141,
+          "optimum": 120,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2002,
+          "lru": 162,
+          "frequency": 166,
+          "neural": 152,
+          "optimum": 137,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2003,
+          "lru": 138,
+          "frequency": 142,
+          "neural": 131,
+          "optimum": 115,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2004,
+          "lru": 139,
+          "frequency": 149,
+          "neural": 133,
+          "optimum": 116,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2005,
+          "lru": 133,
+          "frequency": 135,
+          "neural": 125,
+          "optimum": 112,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2006,
+          "lru": 144,
+          "frequency": 143,
+          "neural": 136,
+          "optimum": 114,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2007,
+          "lru": 136,
+          "frequency": 145,
+          "neural": 135,
+          "optimum": 115,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2008,
+          "lru": 153,
+          "frequency": 156,
+          "neural": 149,
+          "optimum": 124,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2009,
+          "lru": 134,
+          "frequency": 144,
+          "neural": 135,
+          "optimum": 111,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2010,
+          "lru": 137,
+          "frequency": 146,
+          "neural": 133,
+          "optimum": 114,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2011,
+          "lru": 147,
+          "frequency": 140,
+          "neural": 143,
+          "optimum": 119,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2012,
+          "lru": 140,
+          "frequency": 140,
+          "neural": 127,
+          "optimum": 112,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2013,
+          "lru": 144,
+          "frequency": 132,
+          "neural": 139,
+          "optimum": 115,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2014,
+          "lru": 120,
+          "frequency": 136,
+          "neural": 112,
+          "optimum": 99,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2015,
+          "lru": 149,
+          "frequency": 146,
+          "neural": 143,
+          "optimum": 122,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2016,
+          "lru": 154,
+          "frequency": 156,
+          "neural": 151,
+          "optimum": 125,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2017,
+          "lru": 148,
+          "frequency": 148,
+          "neural": 145,
+          "optimum": 121,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2018,
+          "lru": 136,
+          "frequency": 152,
+          "neural": 134,
+          "optimum": 109,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2019,
+          "lru": 138,
+          "frequency": 146,
+          "neural": 130,
+          "optimum": 113,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2020,
+          "lru": 119,
+          "frequency": 133,
+          "neural": 113,
+          "optimum": 103,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2021,
+          "lru": 150,
+          "frequency": 143,
+          "neural": 144,
+          "optimum": 126,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2022,
+          "lru": 158,
+          "frequency": 162,
+          "neural": 148,
+          "optimum": 125,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2023,
+          "lru": 132,
+          "frequency": 142,
+          "neural": 131,
+          "optimum": 112,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        }
+      ]
+    },
+    "scatter": {
+      "vs_lru": {
+        "mean_loads_saved": 7.708333333333333,
+        "interval": [
+          6.291666666666667,
+          9.0
+        ],
+        "wins": 23,
+        "ties": 1,
+        "losses": 0
+      },
+      "vs_frequency": {
+        "mean_loads_saved": 11.916666666666666,
+        "interval": [
+          9.75,
+          13.916666666666666
+        ],
+        "wins": 24,
+        "ties": 0,
+        "losses": 0
+      },
+      "results": [
+        {
+          "seed": 2000,
+          "lru": 203,
+          "frequency": 205,
+          "neural": 190,
+          "optimum": 163,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2001,
+          "lru": 207,
+          "frequency": 219,
+          "neural": 198,
+          "optimum": 167,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2002,
+          "lru": 203,
+          "frequency": 199,
+          "neural": 195,
+          "optimum": 156,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2003,
+          "lru": 200,
+          "frequency": 213,
+          "neural": 195,
+          "optimum": 165,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2004,
+          "lru": 200,
+          "frequency": 201,
+          "neural": 200,
+          "optimum": 164,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2005,
+          "lru": 213,
+          "frequency": 215,
+          "neural": 204,
+          "optimum": 161,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2006,
+          "lru": 201,
+          "frequency": 205,
+          "neural": 188,
+          "optimum": 161,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2007,
+          "lru": 207,
+          "frequency": 212,
+          "neural": 196,
+          "optimum": 163,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2008,
+          "lru": 189,
+          "frequency": 197,
+          "neural": 180,
+          "optimum": 154,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2009,
+          "lru": 199,
+          "frequency": 206,
+          "neural": 195,
+          "optimum": 167,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2010,
+          "lru": 190,
+          "frequency": 194,
+          "neural": 189,
+          "optimum": 155,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2011,
+          "lru": 201,
+          "frequency": 208,
+          "neural": 196,
+          "optimum": 167,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2012,
+          "lru": 196,
+          "frequency": 200,
+          "neural": 187,
+          "optimum": 156,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2013,
+          "lru": 204,
+          "frequency": 205,
+          "neural": 199,
+          "optimum": 164,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2014,
+          "lru": 198,
+          "frequency": 203,
+          "neural": 191,
+          "optimum": 154,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2015,
+          "lru": 200,
+          "frequency": 203,
+          "neural": 186,
+          "optimum": 159,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2016,
+          "lru": 191,
+          "frequency": 196,
+          "neural": 184,
+          "optimum": 155,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2017,
+          "lru": 200,
+          "frequency": 199,
+          "neural": 191,
+          "optimum": 160,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2018,
+          "lru": 203,
+          "frequency": 209,
+          "neural": 197,
+          "optimum": 169,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2019,
+          "lru": 205,
+          "frequency": 212,
+          "neural": 196,
+          "optimum": 154,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2020,
+          "lru": 211,
+          "frequency": 204,
+          "neural": 200,
+          "optimum": 169,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2021,
+          "lru": 199,
+          "frequency": 202,
+          "neural": 193,
+          "optimum": 166,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2022,
+          "lru": 201,
+          "frequency": 207,
+          "neural": 195,
+          "optimum": 167,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2023,
+          "lru": 196,
+          "frequency": 204,
+          "neural": 187,
+          "optimum": 157,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        }
+      ]
+    },
+    "return": {
+      "vs_lru": {
+        "mean_loads_saved": -0.041666666666666664,
+        "interval": [
+          -0.5416666666666666,
+          0.4583333333333333
+        ],
+        "wins": 6,
+        "ties": 11,
+        "losses": 7
+      },
+      "vs_frequency": {
+        "mean_loads_saved": -55.333333333333336,
+        "interval": [
+          -56.333333333333336,
+          -54.291666666666664
+        ],
+        "wins": 0,
+        "ties": 0,
+        "losses": 24
+      },
+      "results": [
+        {
+          "seed": 2000,
+          "lru": 248,
+          "frequency": 195,
+          "neural": 249,
+          "optimum": 175,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2001,
+          "lru": 240,
+          "frequency": 190,
+          "neural": 240,
+          "optimum": 176,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2002,
+          "lru": 252,
+          "frequency": 193,
+          "neural": 252,
+          "optimum": 183,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2003,
+          "lru": 249,
+          "frequency": 194,
+          "neural": 250,
+          "optimum": 180,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2004,
+          "lru": 245,
+          "frequency": 194,
+          "neural": 247,
+          "optimum": 176,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2005,
+          "lru": 250,
+          "frequency": 198,
+          "neural": 250,
+          "optimum": 188,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2006,
+          "lru": 251,
+          "frequency": 197,
+          "neural": 251,
+          "optimum": 183,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2007,
+          "lru": 253,
+          "frequency": 196,
+          "neural": 253,
+          "optimum": 181,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2008,
+          "lru": 244,
+          "frequency": 192,
+          "neural": 244,
+          "optimum": 176,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2009,
+          "lru": 248,
+          "frequency": 190,
+          "neural": 245,
+          "optimum": 175,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2010,
+          "lru": 246,
+          "frequency": 192,
+          "neural": 247,
+          "optimum": 181,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2011,
+          "lru": 251,
+          "frequency": 193,
+          "neural": 251,
+          "optimum": 176,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2012,
+          "lru": 246,
+          "frequency": 193,
+          "neural": 244,
+          "optimum": 177,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2013,
+          "lru": 250,
+          "frequency": 196,
+          "neural": 250,
+          "optimum": 182,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2014,
+          "lru": 248,
+          "frequency": 191,
+          "neural": 249,
+          "optimum": 185,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2015,
+          "lru": 251,
+          "frequency": 192,
+          "neural": 252,
+          "optimum": 178,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2016,
+          "lru": 245,
+          "frequency": 191,
+          "neural": 248,
+          "optimum": 179,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2017,
+          "lru": 250,
+          "frequency": 193,
+          "neural": 249,
+          "optimum": 179,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2018,
+          "lru": 253,
+          "frequency": 198,
+          "neural": 253,
+          "optimum": 181,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2019,
+          "lru": 249,
+          "frequency": 193,
+          "neural": 248,
+          "optimum": 181,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2020,
+          "lru": 251,
+          "frequency": 193,
+          "neural": 250,
+          "optimum": 178,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2021,
+          "lru": 249,
+          "frequency": 194,
+          "neural": 248,
+          "optimum": 181,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2022,
+          "lru": 253,
+          "frequency": 195,
+          "neural": 253,
+          "optimum": 181,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2023,
+          "lru": 251,
+          "frequency": 193,
+          "neural": 251,
+          "optimum": 176,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        }
+      ]
+    },
+    "sweep": {
+      "vs_lru": {
+        "mean_loads_saved": 7.375,
+        "interval": [
+          6.208333333333333,
+          8.5
+        ],
+        "wins": 24,
+        "ties": 0,
+        "losses": 0
+      },
+      "vs_frequency": {
+        "mean_loads_saved": 62.291666666666664,
+        "interval": [
+          59.875,
+          64.66666666666667
+        ],
+        "wins": 24,
+        "ties": 0,
+        "losses": 0
+      },
+      "results": [
+        {
+          "seed": 2000,
+          "lru": 84,
+          "frequency": 137,
+          "neural": 80,
+          "optimum": 73,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2001,
+          "lru": 102,
+          "frequency": 147,
+          "neural": 94,
+          "optimum": 88,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2002,
+          "lru": 74,
+          "frequency": 136,
+          "neural": 65,
+          "optimum": 63,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2003,
+          "lru": 88,
+          "frequency": 147,
+          "neural": 81,
+          "optimum": 77,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2004,
+          "lru": 93,
+          "frequency": 140,
+          "neural": 88,
+          "optimum": 83,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2005,
+          "lru": 96,
+          "frequency": 145,
+          "neural": 88,
+          "optimum": 84,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2006,
+          "lru": 93,
+          "frequency": 146,
+          "neural": 87,
+          "optimum": 79,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2007,
+          "lru": 83,
+          "frequency": 136,
+          "neural": 76,
+          "optimum": 72,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2008,
+          "lru": 101,
+          "frequency": 163,
+          "neural": 90,
+          "optimum": 86,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2009,
+          "lru": 94,
+          "frequency": 149,
+          "neural": 83,
+          "optimum": 80,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2010,
+          "lru": 93,
+          "frequency": 148,
+          "neural": 87,
+          "optimum": 83,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2011,
+          "lru": 80,
+          "frequency": 131,
+          "neural": 79,
+          "optimum": 72,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2012,
+          "lru": 76,
+          "frequency": 134,
+          "neural": 71,
+          "optimum": 69,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2013,
+          "lru": 88,
+          "frequency": 143,
+          "neural": 82,
+          "optimum": 76,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2014,
+          "lru": 86,
+          "frequency": 136,
+          "neural": 73,
+          "optimum": 70,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2015,
+          "lru": 78,
+          "frequency": 140,
+          "neural": 72,
+          "optimum": 67,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2016,
+          "lru": 85,
+          "frequency": 139,
+          "neural": 77,
+          "optimum": 74,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2017,
+          "lru": 70,
+          "frequency": 126,
+          "neural": 68,
+          "optimum": 64,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2018,
+          "lru": 85,
+          "frequency": 139,
+          "neural": 79,
+          "optimum": 74,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2019,
+          "lru": 86,
+          "frequency": 139,
+          "neural": 77,
+          "optimum": 74,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2020,
+          "lru": 97,
+          "frequency": 148,
+          "neural": 88,
+          "optimum": 83,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2021,
+          "lru": 97,
+          "frequency": 157,
+          "neural": 85,
+          "optimum": 82,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2022,
+          "lru": 81,
+          "frequency": 145,
+          "neural": 72,
+          "optimum": 69,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        },
+        {
+          "seed": 2023,
+          "lru": 89,
+          "frequency": 146,
+          "neural": 80,
+          "optimum": 75,
+          "requests": 256,
+          "max_error": 2.220446049250313e-16
+        }
+      ]
+    }
+  }
+}

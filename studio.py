@@ -5,6 +5,7 @@ import os
 import http.server
 import json
 from pathlib import Path
+import re
 import secrets
 import sqlite3
 import threading
@@ -44,11 +45,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_GET(self):
-        if self.headers.get("Host") != self.server.authority or self.path not in ASSETS:
+        # Static Pages and the desktop share one document. Accept fingerprinted
+        # browser assets without extending the local file allowlist.
+        path = self.path
+        if match := re.fullmatch(r"(/[a-z]+\.(?:js|css))\?v=[a-f0-9]{12}", path):
+            path = match[1]
+        if self.headers.get("Host") != self.server.authority or path not in ASSETS:
             return self.send(404, {"error": "Not found."})
-        name, kind = ASSETS[self.path]
+        name, kind = ASSETS[path]
         data = (HERE / name).read_bytes()
-        if self.path == "/":
+        if path == "/":
             data = data.replace(b'data-session=""', b'data-session="' + self.server.token.encode() + b'"', 1)
         self.send(200, data, kind)
 

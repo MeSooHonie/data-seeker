@@ -1,7 +1,9 @@
 # Data Seeker · Jordan Holmes · See LICENSE for terms.
 """Exercise the real loopback studio with a disposable document collection."""
 
+import hashlib
 import http.client
+import re
 import json
 from pathlib import Path
 import tempfile
@@ -76,6 +78,19 @@ class StudioTests(unittest.TestCase):
             self.assertIn(name.encode(), page)
             self.assertGreater(len(self.request("/" + name, method="GET")), 256)
         self.request("/library.sqlite3", method="GET", status=404)
+
+    def test_browser_assets_have_current_cache_keys(self):
+        page = self.request("/", method="GET").decode("utf-8")
+        assets = re.findall(r'(?:src|href)="([^"]+\.(?:js|css))(?:\?v=([^"]+))?"', page)
+        self.assertEqual({name for name, _ in assets},
+                         {"app.js", "engine.js", "trace.js", "hardware.js", "systems.js", "studio.css"})
+        for name, version in assets:
+            data = self.request("/" + name, method="GET")
+            digest = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()[:12]
+            self.assertEqual(version, digest, f"Update the {name} cache key in index.html to {digest}")
+            self.assertEqual(self.request(f"/{name}?v={version}", method="GET"), data)
+        for path in ("/studio.py?v=aaaaaaaaaaaa", "/?v=aaaaaaaaaaaa", "/app.js?v=../../", "/app.js?token=1"):
+            self.request(path, method="GET", status=404)
 
     def test_session_is_ephemeral_and_assets_are_allowlisted(self):
         # Test the substitution even when running without optional static assets.

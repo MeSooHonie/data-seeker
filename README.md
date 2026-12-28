@@ -1,12 +1,24 @@
 # Data Seeker
 
-**[Open the library](https://mesoohonie.github.io/data-seeker/)** · **[Try the memory lab](https://mesoohonie.github.io/data-seeker/#lab)** · **[Explore neural caching](https://mesoohonie.github.io/data-seeker/#cache)** · [Download desktop ZIP](https://github.com/MeSooHonie/data-seeker/releases/download/v1.1.0/Data-Seeker-1.1.0.zip) · [Math and experiments](SCIENCE.md)
+**[Open the library](https://mesoohonie.github.io/data-seeker/)** · **[Try the memory lab](https://mesoohonie.github.io/data-seeker/#lab)** · **[Explore neural caching](https://mesoohonie.github.io/data-seeker/#cache)** · **[Hardware atlas](https://mesoohonie.github.io/data-seeker/#hardware)** · [Download desktop ZIP](https://github.com/MeSooHonie/data-seeker/releases/download/v1.2.0/Data-Seeker-1.2.0.zip) · [Math and experiments](SCIENCE.md)
 
 **Jordan Holmes** · Local research and model memory experiments · [Noncommercial license](LICENSE)
 
 Tell Data Seeker **“Use 500 GB to study local AI memory and expert routing.”** Point it at a folder on your computer or a mounted NAS. It finds matching text, builds a bounded local library and assembles an evidence packet with filenames and line numbers. An optional local model can draft an answer. The index grows only as needed.
 
 [![Memory lab. A 300 billion parameter dense model at four bits has a 150 GB raw weight footprint. With 112 GB available for weights, 38 GB are outside RAM.](capacity.svg)](https://mesoohonie.github.io/data-seeker/#lab)
+
+## New in 1.2 · From wall to weights
+
+[Explore 49 configuration profiles](https://mesoohonie.github.io/data-seeker/#hardware) including GB10, RTX Spark N1X, Ryzen AI Max and Apple silicon. Pick a specific system, check its adapter and cord evidence, then use its memory and Ethernet limits in the lab. A meter-log calculator estimates energy from time-stamped readings. Entries cover variants and regional SKUs. [See the comparison and primary sources](HARDWARE.md).
+
+```sh
+python hardware.py --list
+python hardware.py --system spark-fe
+python memory_plan.py --system asus-gx10-128
+```
+
+Ratings, sample observations and hypothetical loads have separate labels. Check the exact power assembly and the applicable manufacturer manual. The tool does not certify wiring or establish a safe circuit load.
 
 ## Try it in a minute
 

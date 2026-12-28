@@ -72,7 +72,7 @@ class StudioTests(unittest.TestCase):
     def test_shipped_assets_and_session(self):
         page = self.request("/", method="GET")
         self.assertIn(b'data-session="' + self.service.token.encode() + b'"', page)
-        for name in ("app.js", "engine.js", "trace.js", "studio.css"):
+        for name in ("app.js", "engine.js", "trace.js", "systems.js", "hardware.js", "studio.css"):
             self.assertIn(name.encode(), page)
             self.assertGreater(len(self.request("/" + name, method="GET")), 256)
         self.request("/library.sqlite3", method="GET", status=404)

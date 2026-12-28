@@ -16,7 +16,7 @@ from library_index import build, info, search
 HERE = Path(__file__).resolve().parent
 ASSETS = {"/": ("index.html", "text/html"), "/studio.css": ("studio.css", "text/css"),
           "/LICENSE": ("LICENSE", "text/plain"),
-          **{"/" + n: (n, "text/javascript") for n in ("trace.js", "engine.js", "app.js")}}
+          **{"/" + n: (n, "text/javascript") for n in ("trace.js", "engine.js", "systems.js", "hardware.js", "app.js")}}
 POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
           "img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 

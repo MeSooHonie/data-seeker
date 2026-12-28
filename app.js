@@ -253,7 +253,7 @@
   for(const id of Object.keys(defaults)) $(id).oninput=model;
   $('hot').oninput=model;
   document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{$('params').value=b.dataset.b;model();});
-  $('reset').onclick=()=>{$('hot').value=90;for(const [k,v] of Object.entries(defaults)) $(k).value=v;model();};
+  $('reset').onclick=()=>{text('hwOrigin','');$('hot').value=90;for(const [k,v] of Object.entries(defaults)) $(k).value=v;model();};
   let timer;
   function trace(){
     const slots=+$('slots').value, step=+$('step').value;
@@ -334,7 +334,123 @@
     $('retained').append(card);
   });
   $('downloadMath').onclick=()=>saveJSON('data-seeker-placement.json',DS_DECISION);
-  const views={library:['library','navLibrary'],lab:['lab','navLab'],cache:['cacheLab','navCache']};
+  // All profiles and calculations are local. Data fields are rendered as text.
+  const catalog=globalThis.DS_SYSTEMS, hw=globalThis.SeekerHardware;
+  const display=(v,unit)=>v==null?'Unverified':fmt(v)+' '+unit;
+  const currentSystem=()=>catalog.find(p=>p.id===$('hwPick').value);
+  const detail=(label,value)=>{
+    const node=element('div','');
+    node.append(element('span','',label),element('b','',value));
+    return node;
+  };
+  function amount(id,optional=false){
+    const el=$(id);
+    if(el.validity.badInput)throw Error('Complete the numeric entries.');
+    if(optional && el.value==='')return null;
+    if(!el.value || !el.validity.valid)throw Error('Check the range of each entry.');
+    return el.valueAsNumber;
+  }
+  function electricity(){
+    const system=currentSystem();
+    const box=$('hwPath');
+    box.replaceChildren();
+    text('hwError','');
+    try{
+      const a=hw.estimate(system,{watts:amount('hwW'),volts:amount('hwV'),
+        pf:amount('hwPF'),hours:amount('hwHours'),eta:amount('hwEta')/100});
+      const marking=amount('hwMark',true);
+      const alerts=[];
+      if(marking!==null) alerts.push(a.amps>=marking?
+        'Estimate meets or exceeds the entered cord rating. Do not rely on this setup.':
+        'Below the entered marking for this example only. No safety clearance is implied.');
+      if(a.beyond) alerts.push('Assumed output exceeds a listed limit. Check the supply label and load.');
+      box.append(detail('AC line',display(a.amps,'A RMS')),detail('Conversion loss',display(a.loss,'W')),
+        detail(a.output==null?'DC lead':'At '+system.dcV+' V DC',a.output==null?'Unavailable':display(a.output,'A')),
+        detail('Apparent power',display(a.va,'VA')),detail('DC scenario',display(a.dc,'W')),
+        detail('Wall energy',display(a.kwh,'kWh')));
+      text('hwError',alerts.join(' '));
+    }catch(err){text('hwError',err.message);}
+  }
+
+  function moveData(){
+    const system=currentSystem();
+    $('hwApply').disabled=true;
+    try{
+      const link=amount('hwLink',true);
+      if(link===null && system.lan!==null)throw Error('Enter the link rate or reselect the system.');
+      const a=hw.transfer(system,{gb:amount('hwGB'),link,payload:amount('hwEff')/100,disk:amount('hwDisk',true)});
+      text('hwMem',a.memorySeconds==null?'Unknown':display(a.memorySeconds*1000,'ms'));
+      text('hwRate',a.rate==null?'Unknown':display(a.rate,'GB/s'));
+      text('hwSeconds',a.seconds==null?'Unknown':display(a.seconds,'s'));
+      const eff=amount('hwEff');
+      if(a.rate==null){
+        text('hwTransferNote','No confirmed onboard link. Enter the actual connection speed to estimate a transfer.');
+        return;
+      }
+      const effective=Math.min(link,a.rate*800/eff);
+      let note=link===system.lan?'Using the documented Ethernet ceiling. ':'Using your link assumption. ';
+      if(effective+1e-9<link)note+='Storage limits this path. The lab will use an equivalent link rate. ';
+      text('hwTransferNote',note+'These are ideal byte-transfer times, excluding contention, protocol stalls and model compute.');
+      $('hwApply').disabled=false;
+      return {link:effective,eff};
+    }catch(err){
+      for(const id of ['hwMem','hwRate','hwSeconds'])text(id,'—');
+      text('hwTransferNote',err.message);
+    }
+  }
+
+  function showSystem(){
+    const p=currentSystem();
+    $('hwLink').value=p.lan??'';
+    $('hwMark').value='';
+    text('hwSupply',p.supply);text('hwCord',p.cord);text('hwName',p.name);text('hwNote',p.notes);
+    $('hwOverview').replaceChildren(detail('Unified memory',p.ram+' GB'),
+      detail('Peak bandwidth',display(p.bw,'GB/s')),detail('Ethernet',display(p.lan,'Gbit/s')),
+      detail('Supply rating',p.watts===null?'See notes':display(p.watts,'W')));
+    const labels={cpu:'Processor',gpu:'Accelerators',memory:'Memory bus',storage:'Storage',
+      io:'Physical I/O',network:'Connectivity',chassis:'Enclosure',thermal:'Thermal limits'};
+    const list=$('hwDetails');
+    list.replaceChildren();
+    for(const [key,label] of Object.entries(labels))
+      list.append(element('dt','',label),element('dd','',p[key]));
+    $('hwLinks').replaceChildren(...p.sources.map(s=>{
+      const a=element('a','',s.label+' ↗');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
+      return a;
+    }));
+    electricity();moveData();
+  }
+  function families(){
+    const key=$('hwFamily').value;
+    const results=catalog.filter(p=>key==='all'||p.platform===key);
+    $('hwPick').replaceChildren(...results.map(p=>new Option(p.name,p.id)));
+    text('hwCount',results.length+' of '+catalog.length+' configuration profiles · 28 Dec 2026 · variants and regional SKUs included');
+    showSystem();
+  }
+  $('hwFamily').onchange=families;$('hwPick').onchange=showSystem;
+  $('hwSave').onclick=()=>saveJSON(currentSystem().id+'.json',currentSystem());
+  for(const id of ['hwW','hwV','hwPF','hwEta','hwHours','hwMark']) $(id).oninput=electricity;
+  for(const id of ['hwGB','hwLink','hwEff','hwDisk']) $(id).oninput=moveData;
+  $('hwApply').onclick=()=>{
+    const p=currentSystem(),a=moveData();
+    if(!a)return;
+    $('ram').value=p.ram;$('link').value=Number(a.link.toPrecision(12));$('eff').value=a.eff;
+    text('hwOrigin','Starting profile · '+p.name+' · '+p.ram+' GB. Values below remain editable. The shortfall is recalculated from the current model.');
+    model();location.hash='lab';
+  };
+  $('hwCsv').oninput=()=>text('hwLog','');
+  $('hwCalc').onclick=()=>{
+    try {
+      const r=hw.integrate($('hwCsv').value);
+      text('hwLog',r.samples+' samples over '+fmt(r.seconds)+' s · '+fmt(r.average)+' W average · '+
+        fmt(r.peak)+' W peak · '+fmt(r.maxA)+' A peak sample · '+fmt(r.kwh*1000)+' Wh');
+    } catch(err){text('hwLog',err.message);}
+  };
+  $('hwExample').onclick=()=>{
+    $('hwCsv').value='seconds,volts,amps,pf\n0,120,1,0.95\n60,120,1.2,0.96\n120,120,1,0.95';
+    text('hwLog','Synthetic example loaded. Choose Integrate samples to see the result.');
+  };
+  families();
+  const views={hardware:['hardwareView','navHardware'],library:['library','navLibrary'],lab:['lab','navLab'],cache:['cacheLab','navCache']};
   function switchPage(){
     const key=location.hash.slice(1);
     const current=Object.hasOwn(views,key)?key:'library';

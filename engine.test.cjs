@@ -214,3 +214,42 @@ test('downloadable coefficients agree in binary and spin form for every assignme
     assert.ok(value(answer)<=value(x)+1e-10);
   }
 });
+
+require('./systems.js');
+const hardware = require('./hardware.js');
+const atlas = globalThis.DS_SYSTEMS;
+const spark = atlas.find(s=>s.id==='spark-fe');
+const assumptions = {watts:120,volts:120,pf:.95,eta:.9,hours:24};
+test('catalog data and electrical quantities are separate',()=>{
+  assert.equal(new Set(atlas.map(p=>p.id)).size,atlas.length);
+  for(const p of atlas){
+    assert.ok([64,128].includes(p.ram));
+    assert.ok(p.sources.length>0 && p.sources.every(s=>new URL(s.url).protocol==='https:'));
+    for(const key of ['cpu','gpu','thermal','chassis','network','cord','supply','notes','memory','storage','io'])assert.ok(p[key].trim());
+    const a=hardware.estimate(p,assumptions);
+    assert.ok(Math.abs(a.amps*120*.95-120)<1e-10);
+    assert.equal(a.kwh,2.88);
+    if(a.output!==null)assert.ok(Math.abs(a.output*p.dcV-108)<1e-8);
+    if(p.dcA && p.dcV && p.watts)assert.ok(Math.abs(p.dcA*p.dcV-p.watts)<1);
+  }
+});
+test('nameplate, AC input, conversion losses and DC output differ',()=>{
+  const a=hardware.estimate(spark,assumptions);
+  assert.equal(a.dc,108);assert.equal(a.loss,12);assert.equal(a.output,2.25);
+  assert.ok(Math.abs(a.amps-1/.95)<1e-12);
+  assert.equal(hardware.estimate(spark,{...assumptions,watts:350}).output,null);
+  for(const pf of [NaN,Infinity,0,-.1,1.1])assert.throws(()=>hardware.estimate(spark,{...assumptions,pf}));
+});
+test('network path honors bottlenecks and unknown interfaces',()=>{
+  const s={gb:38,payload:.8};
+  assert.equal(hardware.transfer(spark,s).seconds,38);
+  assert.equal(hardware.transfer(spark,{...s,disk:.25}).seconds,152);
+  assert.equal(hardware.transfer({...spark,lan:null},s).seconds,null);
+  assert.equal(hardware.transfer({...spark,lan:null},{...s,link:2.5}).seconds,152);
+  assert.throws(()=>hardware.transfer(spark,{...s,disk:0}));
+});
+test('real power samples integrate over irregular time intervals',()=>{
+  const r=hardware.integrate('seconds,volts,amps,pf\r\n3,100,2,0.5\n903,100,2,1\n3603,100,2,1');
+  assert.deepEqual(r,{samples:3,seconds:3600,kwh:.1875,average:187.5,peak:200,maxA:2});
+  for(const x of ['','0,1,1,1','0,110,1,1\n0,110,2,1','0,110,1,1\n1,110,,1','0,110,1,1\n1,110,2,2','0,110,1,1\n1,110,2,NaN'])assert.throws(()=>hardware.integrate(x));
+});

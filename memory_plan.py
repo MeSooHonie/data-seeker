@@ -103,14 +103,25 @@ def browser_rows():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", type=Path, help="Local UTF-8 JSON array of arrays of IDs.")
-    parser.add_argument("--ram-mb", type=int, default=128000)
+    ram = parser.add_mutually_exclusive_group()
+    ram.add_argument("--ram-mb", type=int)
+    ram.add_argument("--system", help="System ID from hardware.py --list. Uses nominal decimal MB.")
     parser.add_argument("--reserved-mb", type=int, default=16000)
     parser.add_argument("--shared-mb", type=int, default=6000)
     parser.add_argument("--block-mb", type=int, default=2250)
     try:
         args = parser.parse_args()
         traces = synthetic() if args.trace is None else read_traces(args.trace)
-        result = plan(traces, args.ram_mb, args.reserved_mb, args.shared_mb, args.block_mb)
+        capacity = 128000 if args.ram_mb is None else args.ram_mb
+        if args.system is not None:
+            from hardware import lookup
+            system_row = lookup(args.system)
+            capacity = system_row["ram"] * 1000
+        result = plan(traces, capacity, args.reserved_mb, args.shared_mb, args.block_mb)
+        if args.system is not None:
+            result["system"] = system_row["name"]
+            result["ram_mb"] = capacity
+            result["scope"] = "Nominal shared memory. Check runtime limits and reservations."
         result["source"] = "synthetic" if args.trace is None else "user-supplied IDs"
         print(json.dumps(result, indent=2))
     except (OSError, ValueError, RecursionError) as exc:

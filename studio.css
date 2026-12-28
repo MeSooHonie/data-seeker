@@ -192,3 +192,26 @@ footer div{flex-wrap:wrap;gap:20px}
 .layerTile span{display:block;font-size:.76rem;color:var(--muted)}
 .layerTile b{font:500 1rem var(--mono);color:var(--mint)}
 #pattern{width:100%}
+.hwSelector,.hwOverview{display:grid;gap:15px;align-items:end;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) auto}
+.hwSelector label{font-size:.83rem;color:var(--muted)}
+.hwSelector select{width:100%;min-width:0;text-overflow:ellipsis}
+.hwOverview,.hwSelector.four{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+.hwOverview>div,#hwPath>div{display:grid;gap:5px;background:#0b181b;border:1px solid var(--line);border-radius:12px;padding:16px}
+.hwOverview span,#hwPath span{font-size:.82rem;color:var(--muted)}
+.hwOverview b,#hwPath b{font-size:clamp(1rem,2vw,1.45rem);font-weight:550;letter-spacing:-.035em;color:var(--mint);overflow-wrap:anywhere}
+#hwPath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}
+#hwPath>div{padding:10px}
+#hwPath b{font-size:1.09rem}
+#hwPath>div:nth-child(2) b{color:var(--sand)}
+.hwSpace{margin-top:22px}
+.hwSpace h2,.hwPower h3,.hwSelector+p{margin-top:12px}
+#hwDetails{display:grid;grid-template-columns:170px 1fr;gap:0}
+#hwDetails dt,#hwDetails dd{margin:0;padding:15px 0;border-top:1px solid var(--line);font-size:.94rem;overflow-wrap:anywhere}
+#hwDetails dt{color:var(--mint)}
+#hwLinks{display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0}
+#hwCsv{font: .9rem/1.5 var(--mono);width:100%;background:var(--deep);padding:14px;border-radius:10px;border:1px solid var(--line);margin:10px 0}
+#hwOrigin:empty{display:none}
+#hwLog{color:var(--mint)}
+@media(min-width:781px) and (max-width:1100px){.bar{grid-template-columns:auto 1fr auto}nav{justify-self:center}nav button{padding:8px;font-size:.79rem}}
+@media(max-width:880px){.hwSelector{grid-template-columns:minmax(0,1fr)}.hwOverview,.hwSelector.four{grid-template-columns:repeat(2,minmax(0,1fr))}.hwSpace{grid-template-columns:100%}}
+@media(max-width:560px){nav{display:grid;grid-template-columns:1fr 1fr}#hwDetails{grid-template-columns:1fr}#hwDetails dt{padding-bottom:0}#hwDetails dd{border:0;padding-top:4px}.hwOverview>div{padding:10px}#hwPath{grid-template-columns:1fr}#hwPath>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}}

@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="studio.css">
   <script defer src="engine.js"></script>
   <script defer src="trace.js"></script>
+  <script defer src="systems.js"></script>
+  <script defer src="hardware.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -31,6 +33,7 @@
       <button id="navLibrary" aria-pressed="true">Library</button>
       <button id="navLab" aria-pressed="false">Memory lab</button>
       <button id="navCache" aria-pressed="false">Neural cache</button>
+      <button id="navHardware" aria-pressed="false">Hardware</button>
     </nav>
     <a class="download" href="https://github.com/MeSooHonie/data-seeker/releases/latest">Desktop kit <span>↓</span></a>
   </div>
@@ -104,6 +107,7 @@
       <h1>Can the weights <em>fit?</em></h1>
       <p>Estimate a storage floor and the time to move missing weights. These are idealized calculations, not measured inference speeds.</p>
     </section>
+    <p class="fine" id="hwOrigin"></p>
     <section class="workspace">
       <div class="card controls">
         <div class="labelRow"><h2>Model &amp; hardware</h2><button id="reset" class="textBtn">Reset</button></div>
@@ -215,8 +219,82 @@
       <a href="https://github.com/MeSooHonie/data-seeker/blob/main/SCIENCE.md#7-learn-which-experts-to-keep">Read the experiment and reproduce all 96 runs ↗</a>
     </article>
   </div>
+  <div id="hardwareView" hidden>
+    <section class="labTitle">
+      <div class="eyebrow"><i></i>Hardware atlas / 01</div>
+      <h1>From wall to <em>weights.</em></h1>
+      <p>Trace the power path, inspect a specific configuration and use its memory and network limits in the lab.</p>
+    </section>
+    <div class="card">
+      <div class="hwSelector">
+        <label>Platform<select id="hwFamily"><option value="all">All platforms</option><option value="gb10">Grace Blackwell GB10</option><option value="n1x">RTX Spark N1X</option><option value="strix">AMD Ryzen AI Max</option><option value="apple">Apple silicon</option></select></label>
+        <label>System and configuration<select id="hwPick"></select></label>
+        <button class="primary" id="hwSave">Save profile ↓</button>
+      </div>
+      <p id="hwCount" class="fine"></p>
+      <div id="hwOverview" class="hwOverview"></div>
+      <p class="fine" id="hwNote"></p>
+    </div>
+    <section class="workspace hwSpace">
+      <div class="card controls">
+        <div class="eyebrow"><i></i>Power / 02</div>
+        <h2>Trace the current</h2>
+        <p class="fine">Start with a hypothetical real AC load, or enter the meter reading for a single system. Defaults are examples. The selected supply rating is a limit.</p>
+        <div class="pair">
+          <label>Wall power, W<input type="number" id="hwW" min="0" max="5000" step="any" value="120"></label>
+          <label>RMS voltage, V<input type="number" id="hwV" min="80" max="260" step="any" value="120"></label>
+          <label>True power factor<input type="number" id="hwPF" min=".01" max="1" step=".01" value=".95"></label>
+          <label>AC to DC efficiency, %<input type="number" id="hwEta" min="1" max="100" step="any" value="90"></label>
+          <label>Duration, hours<input type="number" id="hwHours" min="0" max="8760" step="any" value="24"></label>
+          <label>Marked cord limit, A<input type="number" id="hwMark" min=".01" max="100" step="any" placeholder="If known"></label>
+        </div>
+        <p class="fine">The AC plug and cord carry the same line current for this single load. The DC current depends on the actual negotiated voltage. Earth is a protective connection.</p>
+      </div>
+      <div class="card hwPower">
+        <div class="labelRow"><h2>Wall → supply → computer</h2><span class="chapter">ESTIMATE</span></div>
+        <div id="hwPath" role="status"></div>
+        <p id="hwError" role="alert" class="warning"></p>
+        <h3>Supply and rated inputs</h3><p class="fine" id="hwSupply"></p>
+        <h3>Plug, lead and equipment inlet</h3><p class="fine" id="hwCord"></p>
+        <p class="fine">Verify the shipped assembly and local approval marks. An operating estimate cannot establish cable, outlet, breaker or installation safety. The comparison excludes inrush and faults.</p>
+      </div>
+    </section>
+    <section class="card demo">
+      <div class="eyebrow"><i></i>Transfer / 03</div>
+      <h2>What would one read take?</h2>
+      <p>Compare an ideal sequential memory read with a transfer from a mounted NAS. The default 38 GB is the raw shortfall in the 300B, four-bit, 128 GB example. Edit it for your own file.</p>
+      <div class="controls hwSelector four">
+        <label>Data, GB<input id="hwGB" type="number" value="38" min="0" max="1000000" step="any"></label>
+        <label>Link, Gbit/s<input id="hwLink" type="number" min=".001" max="10000" step="any" placeholder="Enter link"></label>
+        <label>Payload, %<input id="hwEff" type="number" min="1" max="100" value="80" step="any"></label>
+        <label>Storage cap, GB/s<input id="hwDisk" type="number" min=".001" max="100000" step="any" placeholder="Optional"></label>
+      </div>
+      <div class="counters"><div><span>Ideal RAM read</span><b id="hwMem"></b></div><div><span>NAS payload</span><b id="hwRate"></b></div><div><span>Transfer floor</span><b id="hwSeconds"></b></div></div>
+      <p id="hwTransferNote" role="status"></p>
+      <button id="hwApply" class="primary">Use in memory lab →</button>
+      <p class="fine">Carries RAM and effective network assumptions into the memory lab. Retains the model and reserve. Never equates a cluster port with the NAS. Enter the actual path when onboard Ethernet is absent or unconfirmed.</p>
+    </section>
+    <section class="card demo">
+      <div class="eyebrow"><i></i>Reference / 04</div>
+      <h2 id="hwName"></h2>
+      <dl id="hwDetails"></dl>
+      <h3>Evidence for this configuration</h3>
+      <div id="hwLinks"></div>
+      <p><a href="https://github.com/MeSooHonie/data-seeker/blob/main/HARDWARE.md">Full comparison, power definitions and field checks ↗</a></p>
+    </section>
+    <section class="card demo">
+      <div class="eyebrow"><i></i>Instrument log / 05</div>
+      <h2>Check a real run</h2>
+      <p>Paste simultaneous readings from one suitable true-power meter. Use elapsed seconds, RMS volts, RMS amps and true power factor in that order. Data stays in this page. Remove serial numbers and unrelated information.</p>
+      <label for="hwCsv" class="fine">CSV · seconds,volts,amps,pf</label>
+      <textarea id="hwCsv" rows="4" spellcheck="false" maxlength="200000" placeholder="0,120,1,0.95&#10;60,120,1.2,0.96"></textarea>
+      <div class="labelRow"><button id="hwCalc">Integrate samples</button><button id="hwExample" class="textBtn">Load example</button></div>
+      <p id="hwLog" role="status"></p>
+      <p class="fine">Uses linear interpolation between readings. Long gaps and short spikes distort results. Peak refers to the largest sample only. No machine telemetry is collected automatically.</p>
+    </section>
+  </div>
 </main>
-<footer class="wrap"><span>© 2026 <a href="https://github.com/MeSooHonie">Jordan Holmes</a> · Data Seeker 1.1</span>
+<footer class="wrap"><span>© 2026 <a href="https://github.com/MeSooHonie">Jordan Holmes</a> · Data Seeker 1.2</span>
   <div><a href="https://github.com/MeSooHonie/data-seeker">Code ↗</a><a href="https://github.com/MeSooHonie/data-seeker/blob/main/LICENSE">Noncommercial license</a><a href="https://github.com/MeSooHonie/data-seeker#commercial-permission">Commercial permission ↗</a></div>
 </footer>
 </body>
